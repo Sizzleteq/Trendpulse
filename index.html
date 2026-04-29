@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrendPulse Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#0a0a12;
+  --card:#121222;
+  --accent:#7c5cff;
+  --text:#eaeaf0;
+  --muted:#777;
+}
+
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+  font-family:Inter,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+}
+
+.container{
+  display:grid;
+  grid-template-columns:240px 1fr;
+  height:100vh;
+}
+
+.sidebar{
+  background:#0f0f1a;
+  padding:20px;
+}
+
+.sidebar h2{margin-bottom:20px}
+
+.sidebar button{
+  width:100%;
+  margin:6px 0;
+  padding:10px;
+  border:none;
+  background:none;
+  color:var(--muted);
+  text-align:left;
+  cursor:pointer;
+}
+
+.sidebar button:hover{color:var(--text)}
+
+.main{
+  padding:20px;
+  overflow:auto;
+}
+
+.card{
+  background:var(--card);
+  padding:16px;
+  border-radius:12px;
+  margin-bottom:16px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:12px;
+}
+
+.stat{font-size:22px;font-weight:700}
+
+.btn{
+  background:var(--accent);
+  border:none;
+  padding:10px 16px;
+  border-radius:8px;
+  color:white;
+  cursor:pointer;
+}
+
+textarea{
+  width:100%;
+  height:120px;
+  margin:10px 0;
+  background:#1a1a2a;
+  border:none;
+  color:white;
+  padding:10px;
+}
+
+.post-item{
+  padding:10px;
+  border-bottom:1px solid #222;
+}
+
+@media(max-width:768px){
+  .container{grid-template-columns:1fr}
+  .sidebar{display:none}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+  <div class="sidebar">
+    <h2>TrendPulse</h2>
+    <button onclick="view('dashboard')">Dashboard</button>
+    <button onclick="view('trends')">Trends</button>
+    <button onclick="view('compose')">Create Post</button>
+    <button onclick="view('posts')">My Posts</button>
+  </div>
+
+  <div class="main" id="app"></div>
+
+</div>
+
+<script>
+
+let state = {
+  view:'dashboard',
+  posts: JSON.parse(localStorage.getItem('posts')) || [],
+  trends:["#AI","#Tech","#Startup","#Nigeria","#Viral","#ContentCreator"]
+}
+
+function save(){
+  localStorage.setItem('posts', JSON.stringify(state.posts))
+}
+
+function view(v){
+  state.view = v
+  render()
+}
+
+function render(){
+  const app = document.getElementById('app')
+
+  if(state.view==='dashboard'){
+    app.innerHTML = `
+      <div class="card">
+        <h3>Growth Overview</h3>
+        <div class="grid">
+          <div class="card"><div class="stat">${state.posts.length * 120}</div>Followers</div>
+          <div class="card"><div class="stat">${(Math.random()*10).toFixed(1)}%</div>Engagement</div>
+          <div class="card"><div class="stat">${state.posts.length}</div>Posts</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Quick Action</h3>
+        <button class="btn" onclick="view('compose')">Create Post</button>
+      </div>
+    `
+  }
+
+  if(state.view==='trends'){
+    app.innerHTML = `
+      <div class="card">
+        <h3>Trending Topics</h3>
+        ${state.trends.map(t=>`<div class="post-item">${t}</div>`).join('')}
+      </div>
+    `
+  }
+
+  if(state.view==='compose'){
+    app.innerHTML = `
+      <div class="card">
+        <h3>Create Post</h3>
+        <textarea id="post"></textarea>
+        <button class="btn" onclick="publish()">Publish</button>
+      </div>
+    `
+  }
+
+  if(state.view==='posts'){
+    app.innerHTML = `
+      <div class="card">
+        <h3>My Posts</h3>
+        ${state.posts.length === 0 ? 'No posts yet' : state.posts.map(p=>`<div class="post-item">${p}</div>`).join('')}
+      </div>
+    `
+  }
+}
+
+function publish(){
+  const val = document.getElementById('post').value
+  if(!val) return alert('Write something')
+  state.posts.unshift(val)
+  save()
+  view('posts')
+}
+
+render()
+
+</script>
+
+</body>
+</html>
